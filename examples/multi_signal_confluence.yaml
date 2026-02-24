@@ -1,0 +1,77 @@
+# Example Strategy: Multi-Signal Confluence
+#
+# Logic: Enter when multiple independent signals align.
+# Uses OR-style scoring: at least 3 of 4 conditions must be true.
+#
+# Generated from: "Enter long when at least 3 of these 4 conditions are true:
+# 1. RSI(4h) < 35
+# 2. Exchange net outflow > 3000 BTC in 24h
+# 3. Fear & Greed < 30
+# 4. BTC is above 200-day MA
+# Scale in 2 batches. Risk 3% per trade."
+
+strategy:
+  name: multi_signal_confluence_v1
+  asset: BTC/USDT
+  timeframe: 4h
+  description: "Multi-signal confluence - enter when 3/4 signals align"
+  
+  entry:
+    conditions:
+      - indicator: RSI
+        params:
+          period: 14
+          timeframe: 4h
+        operator: "<"
+        value: 35
+        description: "4h RSI below 35 (oversold on medium timeframe)"
+      
+      - indicator: exchange_netflow
+        params:
+          asset: BTC
+          hours: 24
+        operator: "<"
+        value: -3000
+        description: "Exchange net outflow > 3000 BTC (accumulation)"
+      
+      - indicator: fear_greed
+        params: {}
+        operator: "<"
+        value: 30
+        description: "Fear & Greed below 30 (fear zone)"
+      
+      - indicator: PRICE_VS_MA
+        params:
+          period: 200
+          timeframe: 1D
+        operator: ">"
+        value: 0
+        description: "Price above 200-day MA (macro uptrend intact)"
+    
+    logic: "MIN_3_OF_4"  # At least 3 conditions must be true
+    
+  position:
+    type: scaled_entry
+    batches: 2
+    size_per_batch: "5%"
+    interval: "2h"
+
+  stop_loss:
+    type: percentage
+    value: 6
+    reference: average_entry
+    trailing: false
+
+  take_profit:
+    - level: "10%"
+      action: close_50%
+    - level: "20%"
+      action: close_remaining
+
+  filters:
+    - rule: "min_volume: 1.5x_20d_avg"
+      description: "Only enter when volume confirms the move"
+  
+  max_daily_loss: -0.03
+  max_drawdown: -0.10
+  max_consecutive_losses: 4

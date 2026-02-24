@@ -1,0 +1,73 @@
+# Example Strategy: BTC Fear Accumulation
+# 
+# Logic: Buy BTC during extreme fear + oversold conditions
+# This is a contrarian mean-reversion strategy.
+#
+# Generated from: "Long BTC when RSI drops below 30 on the daily,
+# exchange outflow stays above 3000 BTC for 2 consecutive days,
+# and Fear & Greed is below 25. Scale in 3 batches. Stop at 8%
+# below average entry. Take profit: half at +15%, rest at +30%."
+
+strategy:
+  name: btc_fear_accumulation_v1
+  asset: BTC/USDT
+  timeframe: 1D
+  description: "Contrarian accumulation during extreme fear conditions"
+  
+  entry:
+    conditions:
+      - indicator: RSI
+        params:
+          period: 14
+          timeframe: 1D
+        operator: "<"
+        value: 30
+        description: "Daily RSI in oversold territory"
+      
+      - indicator: exchange_netflow
+        params:
+          asset: BTC
+          hours: 48
+        operator: "<"
+        value: -3000
+        description: "Net outflow > 3000 BTC over 2 days (accumulation signal)"
+      
+      - indicator: fear_greed
+        params: {}
+        operator: "<"
+        value: 25
+        description: "Fear & Greed Index in extreme fear zone"
+    
+    logic: AND  # All conditions must be true
+    
+  position:
+    type: scaled_entry
+    batches: 3
+    size_per_batch: "10%"
+    interval: "4h"
+
+  stop_loss:
+    type: percentage
+    value: 8
+    reference: average_entry
+    trailing: false
+
+  take_profit:
+    - level: "15%"
+      action: close_50%
+    - level: "30%"
+      action: close_remaining
+
+  filters:
+    - rule: "no_entry_within: 24h_of_FOMC"
+      description: "Avoid entries around FOMC announcements"
+    - rule: "no_entry_if: btc_dominance < 40%"
+      description: "Skip if BTC dominance is too low (alt season)"
+  
+  # Circuit breakers
+  max_daily_loss: -0.03
+  max_drawdown: -0.15
+  max_consecutive_losses: 5
+  
+  # Strategy expiry
+  expiry_days: 30

@@ -1,0 +1,61 @@
+# Example Strategy: Trend Following with MA Crossover
+#
+# Logic: Follow the trend using moving average crossovers,
+# confirmed by volume and filtered by sentiment extremes.
+#
+# Generated from: "Long BTC when 20-day MA crosses above 50-day MA 
+# and volume is above 20-day average. Trail stop at 2x ATR. 
+# No entry if Fear & Greed is above 80."
+
+strategy:
+  name: trend_following_ma_cross_v1
+  asset: BTC/USDT
+  timeframe: 1D
+  description: "Trend following with MA crossover and volume confirmation"
+  
+  entry:
+    conditions:
+      - indicator: MA_CROSS
+        params:
+          fast_period: 20
+          slow_period: 50
+        operator: "crosses_above"
+        value: 0
+        description: "20-day MA crosses above 50-day MA"
+      
+      - indicator: VOLUME
+        params:
+          period: 20
+        operator: ">"
+        value: 0  # Will compare to 20-day average at runtime
+        description: "Volume above 20-day average"
+      
+      - indicator: fear_greed
+        params: {}
+        operator: "<"
+        value: 80
+        description: "Not in extreme greed (avoid buying tops)"
+    
+    logic: AND
+    
+  position:
+    type: fixed
+    batches: 1
+    size_per_batch: "15%"
+    interval: "0"
+
+  stop_loss:
+    type: atr
+    value: 2  # 2x ATR
+    reference: entry_price
+    trailing: true  # Trail the stop as price moves up
+
+  take_profit: []  # Let trailing stop handle exits
+
+  filters:
+    - rule: "price_above: MA_200"
+      description: "Only trade in macro uptrend (price above 200 MA)"
+  
+  max_daily_loss: -0.03
+  max_drawdown: -0.12
+  max_consecutive_losses: 4

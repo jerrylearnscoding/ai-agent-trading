@@ -1,0 +1,16 @@
+ccxt>=4.0.0
+anthropic>=0.40.0
+openai>=1.0.0
+backtrader>=1.9.78
+vectorbt>=0.26.0
+pandas>=2.0.0
+numpy>=1.24.0
+pyyaml>=6.0
+pydantic>=2.0.0
+python-dotenv>=1.0.0
+httpx>=0.27.0
+apscheduler>=3.10.0
+rich>=13.0.0
+typer>=0.9.0
+sqlalchemy>=2.0.0
+ta>=0.11.0
